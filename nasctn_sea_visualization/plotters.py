@@ -133,12 +133,12 @@ def day_overload(day_df):
 def day_pfp(day_df):
     pfp_median = (
         day_df["pfp"]
-        .xs(["mean", "rms"], level=["capture_statistic", "detector"], drop_level=True)
+        .xs(("mean", "rms"), level=["capture_statistic", "detector"], drop_level=True)
         .median(axis=1)
     )
     pfp_max = (
         day_df["pfp"]
-        .xs(["max", "peak"], level=["capture_statistic", "detector"], drop_level=True)
+        .xs(("max", "peak"), level=["capture_statistic", "detector"], drop_level=True)
         .max(axis=1)
     )
     pfp = pd.concat([pfp_median, pfp_max], axis=1)
