@@ -240,12 +240,12 @@ class DataProduct():
             x_values = self.data['pvt'].xs(index).index
             y_values = self.data['pvt'].xs(index).values
             return x_values,y_values
+          
         elif data_product == 'apd':
-            index = channel_index
-            index = tuple(index)
-            x_values = self.data['apd'].xs(index).values
-            y_values = self.data['apd'].xs(index).index
-            return x_values,y_values 
+            index = tuple(channel_index)
+            x_values = np.asarray(self.data['apd'].xs(index).values, dtype=np.float64)
+            y_values = np.asarray(self.data['apd'].xs(index).index, dtype=np.float64)
+            return x_values, y_values
         else:
             print(f"Unable to complete the request {locals()} did not have the required information")
             return None, None   
