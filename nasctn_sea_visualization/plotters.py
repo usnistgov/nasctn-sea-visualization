@@ -107,15 +107,19 @@ def day_psd(day_df):
     freqs = np.array(
         [np.array(basef) + c for c in np.array(f0)]
     ).flatten()  # combines the channel frequecny with the base frequency within the channel
-    dfr = (
-        df_lim.reset_index("datetime", drop=True)
-        .unstack("frequency")
-        .T.swaplevel()
-        .sort_index()
+
+    # Replace .reset_index("datetime", drop=True).unstack("frequency").T.swaplevel().sort_index()
+    # df_lim is sorted by (frequency, datetime) with len(timestamps) rows per frequency in f0
+    psd_grid = (
+        df_lim.to_numpy()
+        .reshape(len(f0), len(timestamps), len(basef))
+        .transpose(1, 0, 2)
+        .reshape(len(timestamps), len(freqs))
+        .T
     )
 
     X, Y = np.meshgrid(timestamps, freqs / 1e6)
-    psd_image = {"time": X.T, "freq": Y.T, "psd": np.reshape(dfr.values, X.shape).T}
+    psd_image = {"time": X.T, "freq": Y.T, "psd": psd_grid.T}
     return psd_image
 
 def day_overload(day_df):
