@@ -69,11 +69,15 @@ def dbmean(x):
 
 def resampledf(psd):
     xx = psd.T
-    idx = xx.index
-    idx = pd.DataFrame(idx.groupby(np.arange(len(xx.index)) // 25)).mean(axis=0)
-    xx = xx.groupby(np.arange(len(xx.index)) // 25, axis=0).apply(dbmean)
-    xx.index = idx.values
-    return xx.T
+    groups = np.arange(len(xx.index)) // 25
+    new_idx = pd.Series(xx.index.astype(float)).groupby(groups).mean()
+    linear_power = np.power(10.0, xx.to_numpy(dtype=np.float64) / 10.0)
+    resampled = (
+        pd.DataFrame(linear_power, index=new_idx.iloc[groups].values, columns=xx.columns)
+        .groupby(level=0)
+        .mean()
+    )
+    return (10.0 * np.log10(resampled)).T
 
 
 def limiter(df, index_key="frequency"):
